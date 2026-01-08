@@ -150,12 +150,6 @@ async def chat_completions(request: ChatCompletionRequest):
             detail=f"Model '{model}' not available. Available models: {', '.join(AVAILABLE_MODELS)}"
         )
     
-    if request.stream:
-        raise HTTPException(
-            status_code=501,
-            detail="Streaming is not yet implemented"
-        )
-    
     messages_dict = [{"role": m.role, "content": m.content} for m in request.messages]
     prompt = messages_to_prompt(messages_dict)
     
@@ -163,7 +157,19 @@ async def chat_completions(request: ChatCompletionRequest):
         raise HTTPException(status_code=400, detail="Empty prompt")
     
     request_id = str(uuid.uuid4())
-    logger.info(f"[{request_id}] Processing request: model={model}, messages={len(request.messages)}")
+    logger.info(f"[{request_id}] Processing request: model={model}, messages={len(request.messages)}, stream={request.stream}")
+    
+    # Handle streaming requests
+    if request.stream:
+        return StreamingResponse(
+            generate_stream(model, prompt, request_id),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no"
+            }
+        )
     
     cursor_result = await call_cursor_agent(model, prompt)
     
