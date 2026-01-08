@@ -9,7 +9,7 @@ import logging
 
 from config import HOST, PORT, AVAILABLE_MODELS, DEFAULT_MODEL
 from converter import messages_to_prompt, cursor_response_to_openai
-from agent import call_cursor_agent, check_cursor_agent_available
+from agent import call_cursor_agent, check_cursor_agent_available, fetch_available_models
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -126,6 +126,9 @@ async def health():
 
 @app.get("/v1/models")
 async def list_models():
+    models = await fetch_available_models()
+    if not models:
+        models = AVAILABLE_MODELS
     return {
         "object": "list",
         "data": [
@@ -135,7 +138,7 @@ async def list_models():
                 "created": int(time.time()),
                 "owned_by": "cursor"
             }
-            for model in AVAILABLE_MODELS
+            for model in models
         ]
     }
 
@@ -144,10 +147,14 @@ async def list_models():
 async def chat_completions(request: ChatCompletionRequest):
     model = request.model
     
-    if model not in AVAILABLE_MODELS:
+    available = await fetch_available_models()
+    if not available:
+        available = AVAILABLE_MODELS
+    
+    if model not in available:
         raise HTTPException(
             status_code=400,
-            detail=f"Model '{model}' not available. Available models: {', '.join(AVAILABLE_MODELS)}"
+            detail=f"Model '{model}' not available. Available models: {', '.join(available)}"
         )
     
     messages_dict = [{"role": m.role, "content": m.content} for m in request.messages]

@@ -126,20 +126,19 @@ curl -X POST http://localhost:3020/v1/chat/completions \
 
 ## 지원 모델
 
-| 모델 ID | 설명 |
-|---------|------|
-| `auto` | 자동 모델 선택 (Cursor 추천) |
-| `sonnet-4.5` | Claude Sonnet 4.5 |
-| `sonnet-4.5-thinking` | Claude Sonnet 4.5 (Thinking mode) |
-| `opus-4.5` | Claude Opus 4.5 |
-| `opus-4.5-thinking` | Claude Opus 4.5 (Thinking mode) |
-| `gpt-5.2` | GPT 5.2 |
-| `gpt-5.1` | GPT 5.1 |
-| `gpt-5.1-codex` | GPT 5.1 Codex |
-| `gpt-5.1-codex-max` | GPT 5.1 Codex Max |
-| `gemini-3-pro` | Gemini 3 Pro |
-| `gemini-3-flash` | Gemini 3 Flash |
-| `grok` | Grok |
+모델 목록은 cursor agent CLI에서 동적으로 조회됩니다 (1시간 캐시).
+
+```bash
+curl http://localhost:3020/v1/models
+```
+
+현재 지원 모델 예시:
+- `auto` - 자동 모델 선택
+- `sonnet-4.5`, `sonnet-4.5-thinking` - Claude Sonnet 4.5
+- `opus-4.5`, `opus-4.5-thinking` - Claude Opus 4.5
+- `gpt-5.2`, `gpt-5.1`, `gpt-5.1-codex-max` - GPT 모델
+- `gemini-3-pro`, `gemini-3-flash` - Gemini 모델
+- `grok`, `opus-4.1` 등
 
 ## OpenCode 연동
 

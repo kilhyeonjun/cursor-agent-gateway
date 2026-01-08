@@ -122,3 +122,49 @@ async def check_cursor_agent_available() -> bool:
     except Exception as e:
         logger.error(f"Failed to check cursor agent status: {e}")
         return False
+
+
+_cached_models: Optional[list] = None
+_cache_timestamp: float = 0
+MODEL_CACHE_TTL_SECONDS = 3600
+
+
+async def fetch_available_models() -> list:
+    """Fetch available models by triggering cursor agent's model validation error."""
+    global _cached_models, _cache_timestamp
+    
+    import time
+    import re
+    
+    current_time = time.time()
+    
+    if _cached_models and (current_time - _cache_timestamp) < MODEL_CACHE_TTL_SECONDS:
+        return _cached_models
+    
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            CURSOR_CLI, "agent",
+            "--print",
+            "--model", "__invalid__",
+            "test",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE
+        )
+        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=10)
+        
+        output = stdout.decode("utf-8") + stderr.decode("utf-8")
+        
+        match = re.search(r"Available models:\s*(.+)", output)
+        if match:
+            models = [m.strip() for m in match.group(1).split(",")]
+            _cached_models = models
+            _cache_timestamp = current_time
+            logger.info(f"Fetched {len(models)} available models from cursor agent")
+            return models
+        
+        logger.warning("Could not parse available models from cursor agent output")
+        return []
+        
+    except Exception as e:
+        logger.error(f"Failed to fetch available models: {e}")
+        return []
