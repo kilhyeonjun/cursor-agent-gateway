@@ -128,6 +128,7 @@ curl -X POST http://localhost:3020/v1/chat/completions \
 
 | 모델 ID | 설명 |
 |---------|------|
+| `auto` | 자동 모델 선택 (Cursor 추천) |
 | `sonnet-4.5` | Claude Sonnet 4.5 |
 | `sonnet-4.5-thinking` | Claude Sonnet 4.5 (Thinking mode) |
 | `opus-4.5` | Claude Opus 4.5 |
