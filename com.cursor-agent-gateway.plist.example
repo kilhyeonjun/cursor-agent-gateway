@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd service configuration for cursor-agent-gateway
+  
+  Usage:
+    1. Copy this file: cp com.cursor-agent-gateway.plist.example com.cursor-agent-gateway.plist
+    2. Replace all $PROJECT_PATH with your actual project path (e.g., /Users/yourname/cursor-agent-gateway)
+    3. Replace all $HOME with your home directory (e.g., /Users/yourname)
+    4. Install: cp com.cursor-agent-gateway.plist ~/Library/LaunchAgents/
+    5. Load: launchctl load ~/Library/LaunchAgents/com.cursor-agent-gateway.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cursor-agent-gateway</string>
+    
+    <key>ProgramArguments</key>
+    <array>
+        <string>$PROJECT_PATH/venv/bin/python</string>
+        <string>$PROJECT_PATH/main.py</string>
+    </array>
+    
+    <key>WorkingDirectory</key>
+    <string>$PROJECT_PATH</string>
+    
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin:$HOME/.local/bin</string>
+    </dict>
+    
+    <key>RunAtLoad</key>
+    <true/>
+    
+    <key>KeepAlive</key>
+    <true/>
+    
+    <key>StandardOutPath</key>
+    <string>$PROJECT_PATH/logs/stdout.log</string>
+    
+    <key>StandardErrorPath</key>
+    <string>$PROJECT_PATH/logs/stderr.log</string>
+</dict>
+</plist>

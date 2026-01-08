@@ -57,13 +57,20 @@ python main.py
 자동 시작 및 재시작을 위한 macOS 서비스로 등록:
 
 ```bash
-# plist 파일의 경로를 현재 환경에 맞게 수정
-# (venv 경로, 프로젝트 경로 등)
+# 1. 로그 디렉토리 생성
+mkdir -p logs
 
-# 서비스 설치
+# 2. plist 파일 생성 (example 파일 복사 후 경로 수정)
+cp com.cursor-agent-gateway.plist.example com.cursor-agent-gateway.plist
+
+# 3. plist 파일 편집 - $PROJECT_PATH와 $HOME을 실제 경로로 변경
+# 예: /Users/yourname/cursor-agent-gateway
+vim com.cursor-agent-gateway.plist
+
+# 4. 서비스 설치
 cp com.cursor-agent-gateway.plist ~/Library/LaunchAgents/
 
-# 서비스 시작
+# 5. 서비스 시작
 launchctl load ~/Library/LaunchAgents/com.cursor-agent-gateway.plist
 
 # 서비스 중지
@@ -194,13 +201,13 @@ opencode -m cursor-agent/sonnet-4.5
 
 ```
 cursor-agent-gateway/
-├── main.py           # FastAPI 서버 (OpenAI 호환 API)
-├── agent.py          # cursor agent CLI 래퍼
-├── config.py         # 설정 (모델 목록, 포트 등)
-├── converter.py      # OpenAI ↔ Cursor 메시지 변환
-├── requirements.txt  # Python 의존성
-├── com.cursor-agent-gateway.plist  # macOS launchd 설정
-└── logs/             # 로그 디렉토리
+├── main.py                              # FastAPI 서버 (OpenAI 호환 API)
+├── agent.py                             # cursor agent CLI 래퍼
+├── config.py                            # 설정 (모델 목록, 포트 등)
+├── converter.py                         # OpenAI ↔ Cursor 메시지 변환
+├── requirements.txt                     # Python 의존성
+├── com.cursor-agent-gateway.plist.example  # macOS launchd 설정 템플릿
+└── logs/                                # 로그 디렉토리 (생성 필요)
     ├── stdout.log
     └── stderr.log
 ```
